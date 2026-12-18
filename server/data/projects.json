@@ -1,0 +1,49 @@
+[
+  {
+    "id": "seed-fintech",
+    "ownerId": "seed-client",
+    "title": "AI Dashboard for a Fintech Startup",
+    "description": "Design an analytics dashboard for a fintech operations team.",
+    "category": "Product Design",
+    "skills": [
+      "Figma",
+      "SaaS"
+    ],
+    "budgetMin": 4000,
+    "budgetMax": 7000,
+    "experience": "Intermediate",
+    "status": "open",
+    "createdAt": "2026-12-18T07:10:46.187Z"
+  },
+  {
+    "id": "seed-react",
+    "ownerId": "seed-client",
+    "title": "React Developer for Logistics Platform",
+    "description": "Build responsive workflows for a logistics management platform.",
+    "category": "Development",
+    "skills": [
+      "React",
+      "TypeScript"
+    ],
+    "budgetMin": 3000,
+    "budgetMax": 5000,
+    "experience": "Intermediate",
+    "status": "open",
+    "createdAt": "2026-12-18T07:10:46.189Z"
+  },
+  {
+    "id": "699568ee-46e8-4bc9-9b59-1f7e83605715",
+    "ownerId": "abff33ba-149e-4bfa-aec3-af4b52560a79",
+    "title": "Phase 4 Application Test",
+    "description": "A sufficiently detailed project for application status workflow testing.",
+    "category": "Development",
+    "skills": [
+      "React"
+    ],
+    "budgetMin": 1000,
+    "budgetMax": 3000,
+    "experience": "Intermediate",
+    "status": "open",
+    "createdAt": "2026-12-18T07:12:47.634Z"
+  }
+]

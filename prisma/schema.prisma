@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String
+  createdAt DateTime @default(now())
+  projects  Project[]
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation(fields:[ownerId], references:[id])
+  title       String
+  description String
+  category    String
+  skills      String[]
+  budgetMin   Int
+  budgetMax   Int
+  experience  String
+  status      String
+  createdAt   DateTime @default(now())
+
+  @@index([category])
+  @@index([ownerId])
+}

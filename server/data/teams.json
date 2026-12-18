@@ -1,0 +1,19 @@
+[
+  {
+    "id": "760d0d47-2768-492e-afc9-1ec63932c0ce",
+    "name": "Product Builders",
+    "description": "A cross-functional team for product delivery projects.",
+    "ownerId": "7eac28f9-35e5-48e8-81b2-7ec44fa57939",
+    "members": [
+      {
+        "userId": "7eac28f9-35e5-48e8-81b2-7ec44fa57939",
+        "role": "Owner"
+      },
+      {
+        "userId": "cf59361d-96bc-4288-b7ed-b96efcf299b7",
+        "role": "Designer"
+      }
+    ],
+    "createdAt": "2026-12-18T07:13:19.227Z"
+  }
+]

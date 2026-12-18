@@ -1,0 +1,114 @@
+[
+  {
+    "id": "dda562ef-4555-4650-b862-0a38192cc698",
+    "name": "Phase Two",
+    "email": "phase2-159e8cd2-ee8e-4840-880f-e2a5c6851534@example.com",
+    "passwordHash": "$2b$12$bawluuaFA9tOqJNce3g16.seMLmOR8wUdhyZQbv626CP5B78NUc52",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:07:48.417Z"
+  },
+  {
+    "id": "c4047324-76ed-4cca-9b17-9d049d6dac58",
+    "name": "Login Test",
+    "email": "phase2-57b42c6d-a86e-4606-b15c-ccd63456db69@example.com",
+    "passwordHash": "$2b$12$t1daq8GXvX7UWw1ycj1efOJOBwqDOSkGAIybgVaeLvD0wEfb7FcCi",
+    "role": "Client",
+    "createdAt": "2026-12-18T07:10:26.792Z"
+  },
+  {
+    "id": "9392642a-95ed-40e7-9b93-b47766324636",
+    "name": "Phase Three Client",
+    "email": "phase3-73ba5104-7c42-4f3e-bee2-6f39c7627a0e@example.com",
+    "passwordHash": "$2b$12$iKxUB5xCUPfDX1Z4YrAJCuZE6H3jQHpW5pBIFbU/YhBiB6xH8DJPK",
+    "role": "Client",
+    "createdAt": "2026-12-18T07:11:23.149Z"
+  },
+  {
+    "id": "b668b39b-2900-4043-b8dd-b0f57afc07b9",
+    "name": "Applicant",
+    "email": "apply-5b60ffc8-42c9-4688-91ae-f29b25e48bf9@example.com",
+    "passwordHash": "$2b$12$L4IaJOC2eCcXeC6NJqtyS.hybdOdgSZd/KzcfUismJYSB4v345ab6",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:11:37.968Z"
+  },
+  {
+    "id": "702de4c2-3ab6-48bb-9309-a4a29603d43e",
+    "name": "Profile Test",
+    "email": "profile-a5187409-4bf8-4105-b78c-1cf1b8446a6a@example.com",
+    "passwordHash": "$2b$12$IUD72DGxarV5u6Z2XjxVRuQ5u0huz8/t3pyCqfr.2T6GrdKM2hn4W",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:12:14.549Z"
+  },
+  {
+    "id": "abff33ba-149e-4bfa-aec3-af4b52560a79",
+    "name": "Owner",
+    "email": "owner-57ef0263-6066-4a5c-ab47-2b84744d92cb@example.com",
+    "passwordHash": "$2b$12$4B6R67busXfKfv7CqVD8Iuft0.PSV91kcsiRjcg1OrdPGhSEbejiK",
+    "role": "Client",
+    "createdAt": "2026-12-18T07:12:47.572Z"
+  },
+  {
+    "id": "791b00b5-b7d6-4234-a5f1-05f76be4c4ab",
+    "name": "Applicant",
+    "email": "applicant-8abe8d90-4f82-4a54-9773-5d5f4a73df93@example.com",
+    "passwordHash": "$2b$12$Pegf2Iv8aqciZHL2Hf03oeQTD/Lf8QjIxVDR9EXynRtSlpI4hnZ.y",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:12:48.096Z"
+  },
+  {
+    "id": "7eac28f9-35e5-48e8-81b2-7ec44fa57939",
+    "name": "Team Owner",
+    "email": "teamowner-05eb8a5f-777a-431c-af5d-bfc3911970a7@example.com",
+    "passwordHash": "$2b$12$9rLjWobjYPHIMXxNg.TBP.3ygP2oovIpOZlx/.i5RBiAzm7C6X9ky",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:13:19.172Z"
+  },
+  {
+    "id": "cf59361d-96bc-4288-b7ed-b96efcf299b7",
+    "name": "Team Mate",
+    "email": "teammate-9a6c4ec1-4847-4555-b63e-2af2a8f1e0e1@example.com",
+    "passwordHash": "$2b$12$OTNgp4rIEVrirQIjR8tTA.bTzPrnV9edBafDp5SdE2i/Q63w4UUbO",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:13:19.684Z"
+  },
+  {
+    "id": "bb224e87-57ec-43c2-9a0e-d1ff3c4f66ef",
+    "name": "AI Test",
+    "email": "ai-9f0a9288-9d7c-4bd3-85ba-a10fe3bdaf46@example.com",
+    "passwordHash": "$2b$12$/Fj4TKa92jFRc8tbY3JW/ecGppxWoY1ehGLx5mNF9xPyO.OmgzWG2",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:14:32.373Z"
+  },
+  {
+    "id": "f1b84b15-123d-4ead-8d37-d08d3df39f47",
+    "name": "Trust Test",
+    "email": "trust-25bb6176-40ff-43ed-82dc-19aeec8abbff@example.com",
+    "passwordHash": "$2b$12$4mBkQ7paVCciHcXrfPysMOYkt.ucMI3FjB6RUQRVlrgApewB5Qi..",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:15:26.354Z"
+  },
+  {
+    "id": "5446003f-76c9-48b5-914c-359db33efe5d",
+    "name": "Phase7",
+    "email": "phase7-6ef8add8-1a3c-435a-9bf1-2e8dc3704c4f@example.com",
+    "passwordHash": "$2b$12$AcAmdJvOrzt4C1xU.6AFJOuGrLxulIkZ7Omjyp8kHhoEzb7Ousxmu",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:16:39.970Z"
+  },
+  {
+    "id": "8c439c0c-776d-432e-9eea-0ce1870c536f",
+    "name": "Priyanshu",
+    "email": "priyanshu@gmail.com",
+    "passwordHash": "$2b$12$NI/JKIyj1Z0FBQD.69w7TODBWa.NHE7D/a7E6ix4m8Omx1bhCPTBC",
+    "role": "Student",
+    "createdAt": "2026-12-18T07:30:23.557Z"
+  },
+  {
+    "id": "b709123a-e60c-42d4-92ec-7e8a1a831ac1",
+    "name": "Rushi",
+    "email": "abc@gmail.com",
+    "passwordHash": "$2b$12$Jw4bkm3kLDdSXq4gISU1TubABMWADbFj8VXgSzg0Qjj6/Ky0FDF06",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:32:13.320Z"
+  }
+]

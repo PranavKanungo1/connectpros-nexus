@@ -1,0 +1,18 @@
+[
+  {
+    "id": "0dfe305a-6752-4439-a950-f3ac1d19aba4",
+    "projectId": "seed-react",
+    "applicantId": "b668b39b-2900-4043-b8dd-b0f57afc07b9",
+    "proposal": "I propose to deliver this project with a tested React implementation and clear milestones.",
+    "status": "submitted",
+    "createdAt": "2026-12-18T07:11:37.984Z"
+  },
+  {
+    "id": "3bf2cf7f-7b4f-4cb1-b24a-eab69e066b5f",
+    "projectId": "699568ee-46e8-4bc9-9b59-1f7e83605715",
+    "applicantId": "791b00b5-b7d6-4234-a5f1-05f76be4c4ab",
+    "proposal": "This is a detailed proposal for the phase four application workflow test.",
+    "status": "shortlisted",
+    "createdAt": "2026-12-18T07:12:48.115Z"
+  }
+]
