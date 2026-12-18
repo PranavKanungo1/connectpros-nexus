@@ -1,11 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { dataFile } from './dataPaths.js'
 
-const here = path.dirname(fileURLToPath(import.meta.url))
-const dataDir = path.join(here, '..', 'data')
-const projectsFile = path.join(dataDir, 'projects.json')
-const applicationsFile = path.join(dataDir, 'applications.json')
+const projectsFile = dataFile('projects.json')
+const applicationsFile = dataFile('applications.json')
 
 export interface Project {
   id: string

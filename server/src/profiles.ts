@@ -1,6 +1,5 @@
 import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { dataDir, dataFile as runtimeDataFile } from './dataPaths.js'
 
 export interface Profile {
   userId: string
@@ -19,9 +18,8 @@ export interface Profile {
   updatedAt: string
 }
 
-const here = path.dirname(fileURLToPath(import.meta.url))
-const file = path.join(here, '..', 'data', 'profiles.json')
-fs.mkdirSync(path.dirname(file), { recursive: true })
+const file = runtimeDataFile('profiles.json')
+fs.mkdirSync(dataDir(), { recursive: true })
 if (!fs.existsSync(file)) fs.writeFileSync(file, '[]')
 
 export const profiles = {

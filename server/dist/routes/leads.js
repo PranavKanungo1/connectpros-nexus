@@ -2,11 +2,10 @@ import { Router } from 'express';
 import { z } from 'zod';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { authRequired } from '../auth.js';
+import { dataFile as runtimeDataFile } from '../dataPaths.js';
 const router = Router();
-const here = path.dirname(fileURLToPath(import.meta.url));
-const dataFile = path.join(here, '..', 'data', 'lead-management.json');
+const dataFile = runtimeDataFile('lead-management.json');
 fs.mkdirSync(path.dirname(dataFile), { recursive: true });
 if (!fs.existsSync(dataFile))
     fs.writeFileSync(dataFile, '[]');

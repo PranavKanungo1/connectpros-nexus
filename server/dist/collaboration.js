@@ -1,11 +1,8 @@
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-const here = path.dirname(fileURLToPath(import.meta.url));
-const dataDir = path.join(here, '..', 'data');
-const teamsFile = path.join(dataDir, 'teams.json');
-const messagesFile = path.join(dataDir, 'messages.json');
-fs.mkdirSync(dataDir, { recursive: true });
+import { dataDir, dataFile } from './dataPaths.js';
+const teamsFile = dataFile('teams.json');
+const messagesFile = dataFile('messages.json');
+fs.mkdirSync(dataDir(), { recursive: true });
 if (!fs.existsSync(teamsFile))
     fs.writeFileSync(teamsFile, '[]');
 if (!fs.existsSync(messagesFile))

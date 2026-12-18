@@ -28,4 +28,8 @@ app.use('/api', adminRoutes);
 app.use('/api', paymentsRoutes);
 app.use('/api', leadRoutes);
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));
-app.listen(port, () => console.log(`ConnectPros API listening on http://localhost:${port}`));
+export { app };
+export default app;
+if (!process.env.VERCEL) {
+    app.listen(port, () => console.log(`ConnectPros API listening on http://localhost:${port}`));
+}

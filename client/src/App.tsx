@@ -5,7 +5,7 @@ import {
   ExternalLink, Globe2, Send, CreditCard, CheckCircle2, LogOut
 } from 'lucide-react'
 
-const API='http://localhost:4000'
+const API=import.meta.env.VITE_API_URL||'http://localhost:4000'
 const expertiseOptions=['Website Development','UI/UX Design','Graphic Design','Digital Marketing','SEO','Social Media Management','Video Editing','Content Writing','App Development']
 type View='overview'|'discover'|'saved'|'contacted'|'outreach'|'profile'|'subscription'
 type AppRole='Freelancer'|'Client'|'Admin'

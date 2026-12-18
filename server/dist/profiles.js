@@ -1,9 +1,7 @@
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-const here = path.dirname(fileURLToPath(import.meta.url));
-const file = path.join(here, '..', 'data', 'profiles.json');
-fs.mkdirSync(path.dirname(file), { recursive: true });
+import { dataDir, dataFile as runtimeDataFile } from './dataPaths.js';
+const file = runtimeDataFile('profiles.json');
+fs.mkdirSync(dataDir(), { recursive: true });
 if (!fs.existsSync(file))
     fs.writeFileSync(file, '[]');
 export const profiles = {

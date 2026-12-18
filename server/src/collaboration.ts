@@ -1,16 +1,13 @@
 import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { dataDir, dataFile } from './dataPaths.js'
 
-const here = path.dirname(fileURLToPath(import.meta.url))
-const dataDir = path.join(here,'..','data')
-const teamsFile = path.join(dataDir,'teams.json')
-const messagesFile = path.join(dataDir,'messages.json')
+const teamsFile = dataFile('teams.json')
+const messagesFile = dataFile('messages.json')
 
 export interface Team { id:string; name:string; description:string; ownerId:string; members:{userId:string;role:string}[]; createdAt:string }
 export interface Message { id:string; conversationId:string; senderId:string; text:string; createdAt:string }
 
-fs.mkdirSync(dataDir,{recursive:true})
+fs.mkdirSync(dataDir(),{recursive:true})
 if (!fs.existsSync(teamsFile)) fs.writeFileSync(teamsFile,'[]')
 if (!fs.existsSync(messagesFile)) fs.writeFileSync(messagesFile,'[]')
 const read = <T>(file:string)=>JSON.parse(fs.readFileSync(file,'utf8')) as T[]

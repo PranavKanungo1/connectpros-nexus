@@ -1,10 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-const here = path.dirname(fileURLToPath(import.meta.url));
-const dataDir = path.join(here, '..', 'data');
-const projectsFile = path.join(dataDir, 'projects.json');
-const applicationsFile = path.join(dataDir, 'applications.json');
+import { dataFile } from './dataPaths.js';
+const projectsFile = dataFile('projects.json');
+const applicationsFile = dataFile('applications.json');
 function ensure(file, seed) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     if (!fs.existsSync(file))

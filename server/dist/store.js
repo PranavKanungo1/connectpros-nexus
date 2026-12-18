@@ -1,10 +1,8 @@
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-const here = path.dirname(fileURLToPath(import.meta.url));
-const dataFile = path.join(here, '..', 'data', 'users.json');
+import { dataDir, dataFile as runtimeDataFile } from './dataPaths.js';
+const dataFile = runtimeDataFile('users.json');
 function readUsers() {
-    fs.mkdirSync(path.dirname(dataFile), { recursive: true });
+    fs.mkdirSync(dataDir(), { recursive: true });
     if (!fs.existsSync(dataFile))
         fs.writeFileSync(dataFile, '[]');
     return JSON.parse(fs.readFileSync(dataFile, 'utf8'));
