@@ -6,6 +6,25 @@ import {
 
 type Role = 'Freelancer' | 'Client' | 'Student' | 'Business'
 
+type OwnUser = {
+  id: string
+  name: string
+  email: string
+  role: Role
+  createdAt: string
+}
+
+type OwnProfile = {
+  userId: string
+  title: string
+  bio: string
+  skills: string[]
+  hourlyRate: number
+  experience: 'Entry' | 'Intermediate' | 'Expert'
+  availability: 'Available' | 'Limited' | 'Unavailable'
+  updatedAt: string
+}
+
 const freelancers = [
   { name: 'Aisha Verma', role: 'Product Designer', skills: ['UI/UX', 'Figma'], rate: '$48/hr', score: '96', initials: 'AV', color: 'purple' },
   { name: 'Daniel Kim', role: 'Full-stack Developer', skills: ['React', 'Node.js'], rate: '$62/hr', score: '94', initials: 'DK', color: 'cyan' },
@@ -105,10 +124,36 @@ function App() {
   const [faq, setFaq] = useState<number | null>(0)
   const [authLoading, setAuthLoading] = useState(false)
   const [authError, setAuthError] = useState('')
+  const [ownProfileOpen, setOwnProfileOpen] = useState(false)
+  const [ownProfileUser, setOwnProfileUser] = useState<OwnUser | null>(null)
+  const [ownProfile, setOwnProfile] = useState<OwnProfile | null>(null)
+  const [profileEditing, setProfileEditing] = useState(false)
+  const [profileLoading, setProfileLoading] = useState(false)
+  const [profileError, setProfileError] = useState('')
 
   useEffect(() => { document.documentElement.dataset.theme = light ? 'light' : 'dark' }, [light])
 
   const notify = (message: string) => { setNotice(message); window.setTimeout(() => setNotice(''), 2600) }
+  const openOwnProfile = async (user: OwnUser, token: string) => {
+    setOwnProfileUser(user)
+    setOwnProfileOpen(true)
+    setProfileLoading(true)
+    setProfileError('')
+    try {
+      const response = await fetch('http://localhost:4000/api/profiles/me', {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Could not load profile')
+      setOwnProfile(data.profile)
+      setProfileEditing(!data.profile)
+    } catch (error) {
+      setProfileError(error instanceof Error ? error.message : 'Could not load profile')
+      setProfileEditing(true)
+    } finally {
+      setProfileLoading(false)
+    }
+  }
   const search = (e: React.FormEvent) => {
     e.preventDefault()
     scrollToId('talent')
@@ -283,6 +328,7 @@ function App() {
                 if (!response.ok) throw new Error(data.error || 'Registration failed')
                 localStorage.setItem('connectpros_token', data.token)
                 setAuth(false)
+                await openOwnProfile(data.user, data.token)
                 notify(`${role} account created`)
               } catch (error) {
                 setAuthError(error instanceof Error ? error.message : 'Registration failed')
@@ -297,6 +343,82 @@ function App() {
               <button className="primary" type="submit" disabled={authLoading}>{authLoading ? 'Creating account…' : `Continue as ${role}`}</button>
             </form>
             <p className="demo-note">Accounts are stored by the local ConnectPros API.</p>
+          </div>
+        </div>
+      )}
+      {ownProfileOpen && ownProfileUser && (
+        <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setOwnProfileOpen(false) }}>
+          <div className="modal own-profile-modal">
+            <button className="modal-close" onClick={() => setOwnProfileOpen(false)} aria-label="Close profile"><X size={19}/></button>
+            <span className="kicker">MY PROFILE</span>
+            <h2>{ownProfileUser.name}</h2>
+            {profileLoading ? <p className="demo-note">Loading profile…</p> : (
+              <>
+                <div className="profile-account">
+                  <div className="profile-avatar">{ownProfileUser.name.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase()}</div>
+                  <div><b>{ownProfileUser.role}</b><span>{ownProfileUser.email}</span></div>
+                </div>
+                {profileError && <p className="profile-error">{profileError}</p>}
+                {profileEditing ? (
+                  <form className="profile-form" onSubmit={async (e) => {
+                    e.preventDefault()
+                    setProfileLoading(true)
+                    setProfileError('')
+                    const form = new FormData(e.currentTarget)
+                    const token = localStorage.getItem('connectpros_token')
+                    try {
+                      const response = await fetch('http://localhost:4000/api/profiles/me', {
+                        method: 'PUT',
+                        headers: {
+                          'Content-Type': 'application/json',
+                          Authorization: `Bearer ${token}`,
+                        },
+                        body: JSON.stringify({
+                          title: form.get('title'),
+                          bio: form.get('bio'),
+                          skills: String(form.get('skills')).split(',').map(skill => skill.trim()).filter(Boolean),
+                          hourlyRate: Number(form.get('hourlyRate')),
+                          experience: form.get('experience'),
+                          availability: form.get('availability'),
+                        }),
+                      })
+                      const data = await response.json()
+                      if (!response.ok) throw new Error(data.error || 'Could not save profile')
+                      setOwnProfile(data.profile)
+                      setProfileEditing(false)
+                      notify('Profile saved')
+                    } catch (error) {
+                      setProfileError(error instanceof Error ? error.message : 'Could not save profile')
+                    } finally {
+                      setProfileLoading(false)
+                    }
+                  }}>
+                    <label>Professional title<input name="title" required minLength={2} defaultValue={ownProfile?.title || ''} placeholder="e.g. Product Designer"/></label>
+                    <label>Bio<textarea name="bio" required minLength={20} maxLength={3000} defaultValue={ownProfile?.bio || ''} placeholder="Describe your skills and experience"/></label>
+                    <label>Skills (comma separated)<input name="skills" required defaultValue={ownProfile?.skills.join(', ') || ''} placeholder="React, TypeScript, UI/UX"/></label>
+                    <div className="profile-form-grid">
+                      <label>Hourly rate ($)<input name="hourlyRate" required type="number" min="0" step="1" defaultValue={ownProfile?.hourlyRate ?? ''}/></label>
+                      <label>Experience<select name="experience" defaultValue={ownProfile?.experience || 'Intermediate'}><option>Entry</option><option>Intermediate</option><option>Expert</option></select></label>
+                    </div>
+                    <label>Availability<select name="availability" defaultValue={ownProfile?.availability || 'Available'}><option>Available</option><option>Limited</option><option>Unavailable</option></select></label>
+                    <button className="primary" type="submit" disabled={profileLoading}>{profileLoading ? 'Saving…' : 'Save profile'}</button>
+                    {ownProfile && <button type="button" className="secondary" onClick={() => setProfileEditing(false)}>Cancel</button>}
+                  </form>
+                ) : ownProfile ? (
+                  <div className="profile-details">
+                    <h3>{ownProfile.title}</h3>
+                    <p>{ownProfile.bio}</p>
+                    <div className="tags">{ownProfile.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
+                    <dl>
+                      <div><dt>Hourly rate</dt><dd>${ownProfile.hourlyRate}/hr</dd></div>
+                      <div><dt>Experience</dt><dd>{ownProfile.experience}</dd></div>
+                      <div><dt>Availability</dt><dd>{ownProfile.availability}</dd></div>
+                    </dl>
+                    <button className="primary" type="button" onClick={() => setProfileEditing(true)}>Edit profile</button>
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
         </div>
       )}
