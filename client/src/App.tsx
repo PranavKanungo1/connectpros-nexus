@@ -4,6 +4,7 @@ import {
   MapPin, Menu, MessageCircle, Phone, Search, Sparkles, UserRound, X,
   ExternalLink, Globe2, Send, CreditCard, CheckCircle2, LogOut
 } from 'lucide-react'
+import { Chatbot, type ChatAction } from './components/Chatbot'
 
 const API=import.meta.env.VITE_API_URL||'http://localhost:4000'
 const expertiseOptions=['Website Development','UI/UX Design','Graphic Design','Digital Marketing','SEO','Social Media Management','Video Editing','Content Writing','App Development']
@@ -198,13 +199,43 @@ function App(){
     ['contacted','Contacted Leads',Phone],['outreach','AI Outreach Assistant',Sparkles],
     ['profile','My Profile',UserRound],['subscription','Subscription / Usage',CreditCard]]
 
-  if(!token||authOpen)return <div className="auth-page">
+  const handleChatAction=(action:ChatAction)=>{
+    if(action.type==='outreach'&&action.text){
+      setOutreach(action.text)
+      setView('outreach')
+      notify('Draft loaded into AI Outreach Assistant')
+      return
+    }
+    if(action.type==='discover'){
+      setView('discover')
+      void discover()
+      return
+    }
+    if(action.view){
+      setView(action.view)
+    }
+  }
+
+  const chatbotNode=(
+    <Chatbot
+      apiBase={API}
+      open={assistant}
+      onToggle={setAssistant}
+      token={token}
+      userName={userName}
+      appRole={appRole}
+      view={view}
+      location={location}
+      expertise={expertise}
+      leadsCount={leads.length}
+      selectedLead={selectedLead}
+      onAction={handleChatAction}
+    />
+  )
+
+  if(!token||authOpen)return <><div className="auth-page">
     <div className="ambient-orbs" aria-hidden="true"><i/><i/><i/><i/></div>
     <Mascot onOpen={()=>setAssistant(!assistant)} />
-    {assistant&&<div className="assistant-panel auth-assistant"><div><b>Nova Assistant</b><button onClick={()=>setAssistant(false)} aria-label="Close assistant"><X size={16}/></button></div>
-      <p>{selectedRole==='Admin'?'Admin accounts require server authorization. Choose an account listed in ADMIN_EMAILS.':selectedRole==='Client'?'Choose Client to open the client workspace and project tools.':'Choose Freelancer to open lead discovery and outreach tools.'}</p>
-      <div className="assistant-actions"><button onClick={()=>setAuthMode('login')}>Go to log in</button><button onClick={()=>setAuthMode('register')} disabled={selectedRole==='Admin'}>Create account</button></div>
-    </div>}
     <div className="auth-brand"><span className="brand-mark">C</span><b>CONNECT<span>PROS</span></b></div>
     <div className="auth-card">
       <span className="auth-kicker">CONNECTPROS WORKSPACE</span><h1>{authMode==='register'?'Create your workspace':'Welcome back'}</h1>
@@ -222,29 +253,30 @@ function App(){
         <button className="primary" disabled={loading||selectedRole==='Admin'&&authMode==='register'}>{loading?'Please wait…':authMode==='register'?'Create account':'Log in'}</button>
       </form>
     </div>
-  </div>
+  </div>{chatbotNode}</>
 
-  if(appRole==='Client') return <div className="dashboard role-dashboard">
+  if(appRole==='Client') return <><div className="dashboard role-dashboard">
+    <Mascot onOpen={()=>setAssistant(!assistant)} />
     <aside className="role-sidebar"><div className="logo"><span className="brand-mark">C</span><b>CONNECT<span>PROS</span></b></div><div className="role-side-title">CLIENT WORKSPACE</div><button className="active">Overview</button><button>Projects</button><button>Messages</button></aside>
     <main className="main"><header className="topbar"><div className="topbar-title">Client Overview</div><button className="logout-top" onClick={logout}><LogOut size={16}/>Log out</button></header><div className="content role-content">
       <div className="page-heading"><div><h1>Welcome, {userName||'Client'}</h1><p>Plan engagements and review professional support.</p></div></div>
       <div className="role-stat-grid"><div><span>Active projects</span><strong>0</strong></div><div><span>Open proposals</span><strong>0</strong></div><div><span>Saved freelancers</span><strong>0</strong></div></div>
       <div className="role-panel"><h2>Get started</h2><p>Create a project brief, invite professionals, and manage collaboration from one focused workspace.</p><button className="primary">Create project brief</button></div>
     </div></main>
-  </div>
+  </div>{chatbotNode}</>
 
-  if(appRole==='Admin') return <div className="dashboard role-dashboard">
+  if(appRole==='Admin') return <><div className="dashboard role-dashboard">
+    <Mascot onOpen={()=>setAssistant(!assistant)} />
     <aside className="role-sidebar"><div className="logo"><span className="brand-mark">C</span><b>CONNECT<span>PROS</span></b></div><div className="role-side-title">ADMIN CONSOLE</div><button className="active">Overview</button><button>Users</button><button>Platform</button></aside>
     <main className="main"><header className="topbar"><div className="topbar-title">Administrator Overview</div><button className="logout-top" onClick={logout}><LogOut size={16}/>Log out</button></header><div className="content role-content">
       <div className="page-heading"><div><h1>Platform overview</h1><p>Local platform totals and account administration.</p></div></div>
       <div className="role-stat-grid"><div><span>Users</span><strong>{adminStats?.users ?? '—'}</strong></div><div><span>Projects</span><strong>{adminStats?.projects ?? '—'}</strong></div><div><span>Applications</span><strong>{adminStats?.applications ?? '—'}</strong></div></div>
       <div className="role-panel"><h2>Registered users</h2>{adminUsers.length?<div className="admin-user-list">{adminUsers.slice(0,12).map((u:any)=><div key={u.id}><b>{u.name}</b><span>{u.email}</span><em>{u.role}</em></div>)}</div>:<p>{adminStats?.note||'No user records loaded.'}</p>}</div>
     </div></main>
-  </div>
+  </div>{chatbotNode}</>
 
-  return <div className="dashboard">
+  return <><div className="dashboard">
     <Mascot onOpen={()=>setAssistant(!assistant)} />
-    {assistant&&<div className="assistant-panel"><div><b>Nova Assistant</b><button onClick={()=>setAssistant(false)}><X size={16}/></button></div><p>Complete your profile, then choose Discover Leads to query configured public business data.</p></div>}
     <aside className={`sidebar ${sidebar?'open':''}`}>
       <div className="logo"><span className="brand-mark">C</span><b>CONNECT<span>PROS</span></b><button onClick={()=>setSidebar(false)}><X size={18}/></button></div>
       <div className="nav-label">WORKSPACE</div>
@@ -292,7 +324,7 @@ function App(){
         {view==='subscription'&&<div className="subscription-grid">{[['Free','0','25 lead discoveries / month'],['Professional','499','Unlimited lead discovery'],['Business','1499','Team and usage controls']].map(p=><div className="plan" key={p[0]}><h3>{p[0]}</h3><strong>{p[1]}<span>/month</span></strong><p>{p[2]}</p><button>Current / configure</button></div>)}</div>}
       </div>
     </main>
-  </div>
+  </div>{chatbotNode}</>
 
   function LeadCard({lead,onSave,onStatus,onOutreach}:{lead:Lead,onSave:()=>void,onStatus:(status:string)=>void,onOutreach:()=>void}){
     return <article className="lead-card">{lead.demo&&<div className="demo-card-label">DEMO BUSINESS</div>}<div className="lead-card-top"><span className="category">{lead.category}</span><b>{lead.relevanceScore}% match</b></div><h3>{lead.businessName}</h3><p className="reason">{lead.reason}</p><div className="lead-info">{lead.address&&<span><MapPin size={15}/>{lead.address}</span>} {lead.phone&&<span><Phone size={15}/>{lead.phone}</span>} {lead.website?<a href={lead.website} target="_blank"><Globe2 size={15}/>Website</a>:<span><Globe2 size={15}/>Website not listed</span>}<a href={lead.mapsUrl} target="_blank"><ExternalLink size={15}/>Maps search</a></div><div className="lead-actions"><button onClick={onSave}><Bookmark size={15}/>Save</button><select aria-label="Lead status" defaultValue="saved" onChange={e=>onStatus(e.target.value)}><option value="saved">Saved</option><option value="contacted">Contacted</option><option value="interested">Interested</option><option value="converted">Converted</option><option value="removed">Remove</option></select><button className="ai" onClick={onOutreach}><Sparkles size={15}/>Generate Outreach Message</button></div></article>
