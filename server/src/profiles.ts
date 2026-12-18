@@ -10,6 +10,12 @@ export interface Profile {
   hourlyRate: number
   experience: 'Entry'|'Intermediate'|'Expert'
   availability: 'Available'|'Limited'|'Unavailable'
+  expertise?: string[]
+  city?: string
+  area?: string
+  radius?: number
+  portfolioUrl?: string
+  experienceText?: string
   updatedAt: string
 }
 

@@ -11,5 +11,44 @@
     "availability": "Available",
     "userId": "702de4c2-3ab6-48bb-9309-a4a29603d43e",
     "updatedAt": "2026-12-18T07:12:14.657Z"
+  },
+  {
+    "title": "Website Developer",
+    "bio": "I build responsive and accessible business websites for local companies.",
+    "skills": [
+      "Website Development"
+    ],
+    "hourlyRate": 40,
+    "experience": "Intermediate",
+    "availability": "Available",
+    "expertise": [
+      "Website Development"
+    ],
+    "city": "Pune, India",
+    "radius": 10,
+    "portfolioUrl": "",
+    "experienceText": "",
+    "userId": "ef0e8ce2-8ae7-429f-b61e-37de95f8a930",
+    "updatedAt": "2026-12-18T08:08:30.708Z"
+  },
+  {
+    "title": "Jhon Doe",
+    "bio": "hello i am jhon doe i am an web developer here to help you building your website and the other things",
+    "skills": [
+      "Website Development"
+    ],
+    "hourlyRate": 10,
+    "experience": "Entry",
+    "availability": "Available",
+    "expertise": [
+      "Website Development"
+    ],
+    "city": "Sendhwa, Barwani(M.P.)",
+    "area": "",
+    "radius": 10,
+    "portfolioUrl": "",
+    "experienceText": "Web Development",
+    "userId": "04c83c06-d5f2-4728-a5ab-d005827b60ca",
+    "updatedAt": "2026-12-18T08:15:09.395Z"
   }
 ]

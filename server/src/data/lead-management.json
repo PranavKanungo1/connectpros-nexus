@@ -1,0 +1,24 @@
+[
+  {
+    "id": "4cc240e3-ddeb-4169-abe7-aec8855a59a7",
+    "userId": "ef0e8ce2-8ae7-429f-b61e-37de95f8a930",
+    "placeId": "test-place",
+    "status": "saved",
+    "notes": "Follow up",
+    "updatedAt": "2026-12-18T08:08:30.739Z",
+    "lead": {
+      "relevanceScore": 77,
+      "id": "test-place",
+      "businessName": "Test Business",
+      "socialLinks": [],
+      "category": "Cafe",
+      "reason": "No public website is listed.",
+      "mapsUrl": "https://maps.google.com",
+      "address": "Pune",
+      "website": null,
+      "serviceMatch": "Website Development",
+      "phone": null,
+      "email": null
+    }
+  }
+]

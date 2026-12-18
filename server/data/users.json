@@ -110,5 +110,61 @@
     "passwordHash": "$2b$12$Jw4bkm3kLDdSXq4gISU1TubABMWADbFj8VXgSzg0Qjj6/Ky0FDF06",
     "role": "Freelancer",
     "createdAt": "2026-12-18T07:32:13.320Z"
+  },
+  {
+    "id": "8abd7905-2bc4-4864-b241-12ac0b2f298b",
+    "name": "Tamanna",
+    "email": "def@gmail.com",
+    "passwordHash": "$2b$12$f7wEfL6uIvGRj3M/zkm3iuyllND3cdx9n678l7byLMTIHnC.Ax642",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T07:42:46.604Z"
+  },
+  {
+    "id": "54b720a3-9def-4d66-a1f1-1cbc79a2bb59",
+    "name": "Lead Test",
+    "email": "leads-b387ec3e-7784-4a64-9d0b-990d736f4574@example.com",
+    "passwordHash": "$2b$12$N8KU5ggKfEqkr1lw1yX78eSGv2GJkDzd47.oQzlveWgDy5hdHRkfq",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T08:00:03.812Z"
+  },
+  {
+    "id": "ef0e8ce2-8ae7-429f-b61e-37de95f8a930",
+    "name": "Lead UI Test",
+    "email": "leadui-a5674645-98a5-45d4-8695-86a9ef85945a@example.com",
+    "passwordHash": "$2b$12$7Un4YKMeZokONkTaN9yvmuFDVsIQlpuaBEmddl59VTFpC7Px/tfUq",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T08:08:30.578Z"
+  },
+  {
+    "id": "421fe2e4-1c2d-4ab2-aa3e-4aa0e1b91d7b",
+    "name": "Outreach Test",
+    "email": "outreach-e96f49b7-92ee-47c1-8566-26e7b3d24499@example.com",
+    "passwordHash": "$2b$12$ukvRDMbfeSvYDF5gFZrqHe.s7drz75yl7oHem4D3suyrr68txh0ne",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T08:09:15.155Z"
+  },
+  {
+    "id": "04c83c06-d5f2-4728-a5ab-d005827b60ca",
+    "name": "Jhon Doe",
+    "email": "jhon@gmail.com",
+    "passwordHash": "$2b$12$nnKZ24URG68jPUySZVy0rerBoqL5ASmONby8hp.UifPCGMIq0yRky",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T08:12:40.985Z"
+  },
+  {
+    "id": "ff849ee4-dddc-4af9-b012-79756378545f",
+    "name": "Demo Test",
+    "email": "demo-6cb37f54-f2a5-4d7b-8883-406b967e6963@example.com",
+    "passwordHash": "$2b$12$i947x.y26VFpEq8G9TekHO7sGEbZkrGdycU1JuPsYm3N/WgVp/cWO",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T08:20:53.143Z"
+  },
+  {
+    "id": "41a8166a-4c45-4d30-b87f-7e9cb6ef3145",
+    "name": "Administrator",
+    "email": "admin@example.com",
+    "passwordHash": "$2b$12$XQkp9PYoqCGZZDm2cEEcpOAjlsJcoC1xVpIwACdyB8ngLUbY.OqVe",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T08:43:46.696Z"
   }
 ]

@@ -1,430 +1,302 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-  ArrowRight, BriefcaseBusiness, CheckCircle2, ChevronDown, Menu,
-  Moon, Search, Sparkles, Star, Sun, Users, X, Zap
+  BarChart3, Bookmark, ChevronRight, Compass, Copy, Mail,
+  MapPin, Menu, MessageCircle, Phone, Search, Sparkles, UserRound, X,
+  ExternalLink, Globe2, Send, CreditCard, CheckCircle2, LogOut
 } from 'lucide-react'
 
-type Role = 'Freelancer' | 'Client' | 'Student' | 'Business'
+const API='http://localhost:4000'
+const expertiseOptions=['Website Development','UI/UX Design','Graphic Design','Digital Marketing','SEO','Social Media Management','Video Editing','Content Writing','App Development']
+type View='overview'|'discover'|'saved'|'contacted'|'outreach'|'profile'|'subscription'
+type AppRole='Freelancer'|'Client'|'Admin'
+type Lead={id:string;businessName:string;category:string;address:string|null;phone:string|null;website:string|null;email:string|null;mapsUrl:string;socialLinks:string[];serviceMatch:string;relevanceScore:number;reason:string}
+  & {demo?:boolean}
+type Managed={id:string;placeId:string;status:string;notes:string;lead:Lead}
 
-type OwnUser = {
-  id: string
-  name: string
-  email: string
-  role: Role
-  createdAt: string
-}
-
-type OwnProfile = {
-  userId: string
-  title: string
-  bio: string
-  skills: string[]
-  hourlyRate: number
-  experience: 'Entry' | 'Intermediate' | 'Expert'
-  availability: 'Available' | 'Limited' | 'Unavailable'
-  updatedAt: string
-}
-
-const freelancers = [
-  { name: 'Aisha Verma', role: 'Product Designer', skills: ['UI/UX', 'Figma'], rate: '$48/hr', score: '96', initials: 'AV', color: 'purple' },
-  { name: 'Daniel Kim', role: 'Full-stack Developer', skills: ['React', 'Node.js'], rate: '$62/hr', score: '94', initials: 'DK', color: 'cyan' },
-  { name: 'Maya Patel', role: 'Brand Strategist', skills: ['Branding', 'Growth'], rate: '$55/hr', score: '98', initials: 'MP', color: 'orange' },
-]
-
-const projects = [
-  { title: 'AI Dashboard for a Fintech Startup', category: 'Product Design', budget: '$4k–$7k', match: 98, skills: ['Figma', 'SaaS'] },
-  { title: 'React Developer for Logistics Platform', category: 'Development', budget: '$3k–$5k', match: 95, skills: ['React', 'TypeScript'] },
-  { title: 'Growth Campaign for Climate Tech', category: 'Marketing', budget: '$2k–$4k', match: 91, skills: ['Strategy', 'Content'] },
-]
-
-function scrollToId(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-}
-
-function Mascot({ onOpen }: { onOpen: () => void }) {
-  const [pupil, setPupil] = useState({ x: 0, y: 0 })
-  useEffect(() => {
-    const move = (event: MouseEvent) => {
-      const rect = document.querySelector('.mascot')?.getBoundingClientRect()
-      if (!rect) return
-      const cx = rect.left + rect.width / 2
-      const cy = rect.top + rect.height / 2
-      const angle = Math.atan2(event.clientY - cy, event.clientX - cx)
-      const distance = Math.min(4, Math.hypot(event.clientX - cx, event.clientY - cy) / 35)
-      setPupil({ x: Math.cos(angle) * distance, y: Math.sin(angle) * distance })
+function Mascot({onOpen}:{onOpen:()=>void}) {
+  const [pupil,setPupil]=useState({x:0,y:0})
+  useEffect(()=>{
+    const move=(event:MouseEvent)=>{
+      const rect=document.querySelector('.mascot')?.getBoundingClientRect()
+      if(!rect)return
+      const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2
+      const angle=Math.atan2(event.clientY-cy,event.clientX-cx)
+      const d=Math.min(4,Math.hypot(event.clientX-cx,event.clientY-cy)/35)
+      setPupil({x:Math.cos(angle)*d,y:Math.sin(angle)*d})
     }
-    window.addEventListener('mousemove', move)
-    return () => window.removeEventListener('mousemove', move)
-  }, [])
-  return (
-    <button className="mascot" onClick={onOpen} aria-label="Open ConnectPros assistant">
-      <span className="mascot-antenna" />
-      <span className="mascot-face">
-        <span className="mascot-eye" style={{ transform: `translate(${pupil.x}px, ${pupil.y}px)` }} />
-        <span className="mascot-eye" style={{ transform: `translate(${pupil.x}px, ${pupil.y}px)` }} />
-      </span>
-    </button>
-  )
+    window.addEventListener('mousemove',move);return()=>window.removeEventListener('mousemove',move)
+  },[])
+  return <button className="mascot" onClick={onOpen} aria-label="Open ConnectPros assistant">
+    <span className="mascot-status" title="Nova is online"/>
+    <span className="mascot-antenna"/><span className="mascot-face">
+      <span className="mascot-eye" style={{transform:`translate(${pupil.x}px,${pupil.y}px)`}}/>
+      <span className="mascot-eye" style={{transform:`translate(${pupil.x}px,${pupil.y}px)`}}/>
+      <span className="mascot-mouth"/>
+    </span>
+    <span className="mascot-tooltip">Ask Nova</span>
+  </button>
 }
 
-function ParticleField() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    let frame = 0
-    let width = 0
-    let height = 0
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const points = Array.from({ length: 42 }, (_, i) => ({
-      x: (i * 97) % 1200,
-      y: (i * 53) % 800,
-      vx: ((i * 17) % 10 - 5) * 0.012,
-      vy: ((i * 11) % 10 - 5) * 0.012,
-    }))
-    const resize = () => {
-      width = canvas.width = window.innerWidth
-      height = canvas.height = window.innerHeight
-    }
-    resize()
-    window.addEventListener('resize', resize)
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height)
-      points.forEach((p) => {
-        if (!reduceMotion) { p.x += p.vx; p.y += p.vy }
-        if (p.x < 0 || p.x > width) p.vx *= -1
-        if (p.y < 0 || p.y > height) p.vy *= -1
+function App(){
+  const [token,setToken]=useState(localStorage.getItem('connectpros_token')||'')
+  const [authOpen,setAuthOpen]=useState(!Boolean(localStorage.getItem('connectpros_token')))
+  const [authMode,setAuthMode]=useState<'login'|'register'>('register')
+  const [selectedRole,setSelectedRole]=useState<AppRole>('Freelancer')
+  const [appRole,setAppRole]=useState<AppRole>((sessionStorage.getItem('connectpros_role') as AppRole)||'Freelancer')
+  const [adminStats,setAdminStats]=useState<{users:number;projects:number;applications:number;note:string}|null>(null)
+  const [adminUsers,setAdminUsers]=useState<any[]>([])
+  const [view,setView]=useState<View>('overview')
+  const [sidebar,setSidebar]=useState(false)
+  const [assistant,setAssistant]=useState(false)
+  const [notice,setNotice]=useState('')
+  const [loading,setLoading]=useState(false)
+  const [error,setError]=useState('')
+  const [userName,setUserName]=useState('')
+  const [profile,setProfile]=useState<any>(null)
+  const [location,setLocation]=useState('')
+  const [radius,setRadius]=useState(10)
+  const [expertise,setExpertise]=useState<string[]>([])
+  const [leads,setLeads]=useState<Lead[]>([])
+  const [managed,setManaged]=useState<Managed[]>([])
+  const [selectedLead,setSelectedLead]=useState<Lead|null>(null)
+  const [outreach,setOutreach]=useState('')
+  const [demoNotice,setDemoNotice]=useState('')
+  const [categoryFilter,setCategoryFilter]=useState('All')
+  const [websiteFilter,setWebsiteFilter]=useState('All')
+
+  const notify=(message:string)=>{setNotice(message);window.setTimeout(()=>setNotice(''),3000)}
+  const authHeaders:Record<string,string>=token?{Authorization:`Bearer ${token}`}:{}
+  const loadManaged=async()=>{
+    if(!token)return
+    const r=await fetch(`${API}/api/leads/manage`,{headers:authHeaders})
+    if(r.ok){const d=await r.json();setManaged(d.leads)}
+  }
+  useEffect(()=>{
+    if(token){
+      fetch(`${API}/api/auth/me`,{headers:authHeaders}).then(r=>r.ok?r.json():null).then(d=>d&&setUserName(d.user.name))
+      fetch(`${API}/api/profiles/me`,{headers:authHeaders}).then(r=>r.ok?r.json():null).then(d=>{
+        if(d?.profile){setProfile(d.profile);setLocation(d.profile.city||'');setRadius(d.profile.radius||10);setExpertise(d.profile.expertise||d.profile.skills||[])}
       })
-      ctx.fillStyle = 'rgba(139,92,246,.55)'
-      points.forEach((p) => { ctx.beginPath(); ctx.arc(p.x % width, p.y % height, 1.3, 0, Math.PI * 2); ctx.fill() })
-      ctx.strokeStyle = 'rgba(139,92,246,.09)'
-      for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
-        const a = points[i], b = points[j]
-        const d = Math.hypot(a.x - b.x, a.y - b.y)
-        if (d < 120) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke() }
+      loadManaged()
+    }
+  },[token])
+
+  useEffect(()=>{
+    if(!token||appRole!=='Admin')return
+    fetch(`${API}/api/admin/stats`,{headers:authHeaders}).then(r=>r.ok?r.json():null).then(d=>d&&setAdminStats(d))
+    fetch(`${API}/api/admin/users`,{headers:authHeaders}).then(r=>r.ok?r.json():null).then(d=>d&&setAdminUsers(d.users||[]))
+  },[token,appRole])
+
+  useEffect(()=>{
+    const navigateFromLocation=()=>{
+      if(window.location.hash==='#!landing'){
+        setAuthOpen(true)
+        return
       }
-      if (!reduceMotion) frame = requestAnimationFrame(draw)
+      if(window.location.hash==='#!app'){
+        if(token)setAuthOpen(false)
+        else{
+          setAuthOpen(true)
+          window.history.replaceState({view:'landing'},'', '#!landing')
+        }
+      }
     }
-    draw()
-    return () => { window.removeEventListener('resize', resize); cancelAnimationFrame(frame) }
-  }, [])
-  return <canvas ref={canvasRef} className="particle-field" aria-hidden="true" />
-}
-
-function App() {
-  const [assistant, setAssistant] = useState(false)
-  const [auth, setAuth] = useState(false)
-  const [role, setRole] = useState<Role>('Freelancer')
-  const [menu, setMenu] = useState(false)
-  const [light, setLight] = useState(false)
-  const [query, setQuery] = useState('')
-  const [notice, setNotice] = useState('')
-  const [faq, setFaq] = useState<number | null>(0)
-  const [authLoading, setAuthLoading] = useState(false)
-  const [authError, setAuthError] = useState('')
-  const [ownProfileOpen, setOwnProfileOpen] = useState(false)
-  const [ownProfileUser, setOwnProfileUser] = useState<OwnUser | null>(null)
-  const [ownProfile, setOwnProfile] = useState<OwnProfile | null>(null)
-  const [profileEditing, setProfileEditing] = useState(false)
-  const [profileLoading, setProfileLoading] = useState(false)
-  const [profileError, setProfileError] = useState('')
-
-  useEffect(() => { document.documentElement.dataset.theme = light ? 'light' : 'dark' }, [light])
-
-  const notify = (message: string) => { setNotice(message); window.setTimeout(() => setNotice(''), 2600) }
-  const openOwnProfile = async (user: OwnUser, token: string) => {
-    setOwnProfileUser(user)
-    setOwnProfileOpen(true)
-    setProfileLoading(true)
-    setProfileError('')
-    try {
-      const response = await fetch('http://localhost:4000/api/profiles/me', {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error || 'Could not load profile')
-      setOwnProfile(data.profile)
-      setProfileEditing(!data.profile)
-    } catch (error) {
-      setProfileError(error instanceof Error ? error.message : 'Could not load profile')
-      setProfileEditing(true)
-    } finally {
-      setProfileLoading(false)
+    if(!window.location.hash){
+      if(token){
+        window.history.replaceState({view:'landing'},'', '#!landing')
+        window.history.pushState({view:'app'},'', '#!app')
+      }else{
+        window.history.replaceState({view:'landing'},'', '#!landing')
+      }
     }
-  }
-  const search = (e: React.FormEvent) => {
-    e.preventDefault()
-    scrollToId('talent')
-    notify(query ? `Showing matches for “${query}”` : 'Showing all opportunities')
+    navigateFromLocation()
+    window.addEventListener('popstate',navigateFromLocation)
+    window.addEventListener('hashchange',navigateFromLocation)
+    return()=>{
+      window.removeEventListener('popstate',navigateFromLocation)
+      window.removeEventListener('hashchange',navigateFromLocation)
+    }
+  },[token])
+
+  const showApp=()=>{
+    window.history.pushState({view:'app'},'', '#!app')
+    setAuthOpen(false)
   }
 
-  return (
-    <div className="app">
-      <ParticleField />
-      <Mascot onOpen={() => setAssistant(true)} />
-      {assistant && (
-        <div className="assistant">
-          <div className="assistant-head"><b>Nova</b><button onClick={() => setAssistant(false)} aria-label="Close assistant"><X size={17}/></button></div>
-          <p>Hi! I can help you explore ConnectPros.</p>
-          <button onClick={() => { scrollToId('talent'); setAssistant(false) }}>Find talent</button>
-          <button onClick={() => { scrollToId('projects'); setAssistant(false) }}>Explore projects</button>
-        </div>
-      )}
+  const logout=async()=>{
+    try{
+      await fetch(`${API}/api/auth/logout`,{method:'POST',headers:authHeaders})
+    }catch{}
+    localStorage.removeItem('connectpros_token')
+    setToken('')
+    setUserName('')
+    setProfile(null)
+    setView('overview')
+    setAuthMode('login')
+    setAppRole('Freelancer')
+    sessionStorage.removeItem('connectpros_role')
+    setAuthOpen(true)
+    setSidebar(false)
+    window.history.pushState({view:'landing'},'', '#!landing')
+  }
 
-      <nav className="nav">
-        <button className="brand" onClick={() => scrollToId('top')} aria-label="Go to top">
-          <span className="brand-mark">C</span><span>CONNECT<span>PROS</span></span>
-        </button>
-        <div className={`nav-links ${menu ? 'open' : ''}`}>
-          <button onClick={() => scrollToId('talent')}>Talent</button>
-          <button onClick={() => scrollToId('projects')}>Projects</button>
-          <button onClick={() => scrollToId('how')}>How it works</button>
-          <button onClick={() => scrollToId('features')}>AI Features</button>
-        </div>
-        <div className="nav-actions">
-          <button className="icon-btn" onClick={() => setLight(!light)} aria-label="Toggle theme">{light ? <Moon size={18}/> : <Sun size={18}/>}</button>
-          <button className="text-btn" onClick={() => setAuth(true)}>Log in</button>
-          <button className="primary small" onClick={() => setAuth(true)}>Join now</button>
-          <button className="icon-btn mobile-menu" onClick={() => setMenu(!menu)} aria-label="Menu">{menu ? <X size={20}/> : <Menu size={20}/>}</button>
-        </div>
-      </nav>
+  const submitAuth=async(e:React.FormEvent<HTMLFormElement>)=>{
+    e.preventDefault();setLoading(true);setError('')
+    const form=new FormData(e.currentTarget)
+    const body=authMode==='register'
+      ?{name:form.get('name'),email:form.get('email'),password:form.get('password'),role:selectedRole==='Client'?'Client':'Freelancer'}
+      :{email:form.get('email'),password:form.get('password')}
+    try{
+      const r=await fetch(`${API}/api/auth/${authMode==='register'?'register':'login'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      const d=await r.json();if(!r.ok)throw new Error(d.error||'Authentication failed')
+      let role:AppRole=selectedRole
+      if(selectedRole==='Admin'){
+        const statsResponse=await fetch(`${API}/api/admin/stats`,{headers:{Authorization:`Bearer ${d.token}`}})
+        if(!statsResponse.ok)throw new Error('Administrator access required')
+        const stats=await statsResponse.json();setAdminStats(stats)
+        const usersResponse=await fetch(`${API}/api/admin/users`,{headers:{Authorization:`Bearer ${d.token}`}})
+        if(usersResponse.ok)setAdminUsers((await usersResponse.json()).users||[])
+      }else if(authMode==='login' && d.user.role!==selectedRole){
+        throw new Error(`This account is registered as ${d.user.role}. Choose the matching login.`)
+      }
+      localStorage.setItem('connectpros_token',d.token);sessionStorage.setItem('connectpros_role',role);setToken(d.token);setAppRole(role);setUserName(d.user.name);showApp()
+    }catch(e){setError(e instanceof Error?e.message:'Authentication failed')}finally{setLoading(false)}
+  }
+  const saveProfile=async(e:React.FormEvent<HTMLFormElement>)=>{
+    e.preventDefault();setLoading(true);setError('')
+    const form=new FormData(e.currentTarget)
+    const skills=expertise
+    const body={title:String(form.get('title')),bio:String(form.get('bio')),skills,hourlyRate:Number(form.get('hourlyRate')||0),experience:String(form.get('experience')),availability:'Available',expertise,city:String(form.get('city')),area:String(form.get('area')||''),radius:Number(form.get('radius')),portfolioUrl:String(form.get('portfolio')||''),experienceText:String(form.get('experienceText')||'')}
+    const r=await fetch(`${API}/api/profiles/me`,{method:'PUT',headers:{...authHeaders,'Content-Type':'application/json'},body:JSON.stringify(body)})
+    const d=await r.json();if(r.ok){setProfile(d.profile);notify('Professional profile saved');setView('overview')}else setError(d.error||'Could not save profile')
+    setLoading(false)
+  }
+  const discover=async()=>{
+    if(!location||!expertise.length){setError('Add a location and at least one expertise in My Profile.');setView('profile');return}
+    setLoading(true);setError('')
+    const r=await fetch(`${API}/api/leads/discover`,{method:'POST',headers:{...authHeaders,'Content-Type':'application/json'},body:JSON.stringify({location,radius,expertise})})
+    const d=await r.json()
+    if(!r.ok)setError(d.error||'Lead discovery failed')
+    else{setLeads(d.leads||[]);setDemoNotice(d.demo?d.notice||'Demo businesses shown':'');notify(`${d.leads?.length||0} ${d.demo?'demo':'public'} leads discovered`)}
+    setLoading(false)
+  }
+  const manageLead=async(lead:Lead,status:string,notes='')=>{
+    const r=await fetch(`${API}/api/leads/manage`,{method:'POST',headers:{...authHeaders,'Content-Type':'application/json'},body:JSON.stringify({placeId:lead.id,lead,status,notes})})
+    if(r.ok){await loadManaged();notify(status==='saved'?'Lead saved':'Lead status updated')}
+  }
+  const generateOutreach=async(lead:Lead,channel='WhatsApp')=>{
+    setSelectedLead(lead);setOutreach('');setLoading(true)
+    const prompt=`Write a concise, respectful ${channel} outreach message to ${lead.businessName}, a ${lead.category} in ${lead.address||'their area'}. Freelancer service: ${lead.serviceMatch}. Specific publicly observable opportunity: ${lead.reason}. Do not invent facts or claim unmet needs not in the prompt.`
+    const r=await fetch(`${API}/api/ai/generate`,{method:'POST',headers:{...authHeaders,'Content-Type':'application/json'},body:JSON.stringify({prompt})})
+    const d=await r.json();setLoading(false)
+    if(r.ok)setOutreach(d.text);else setError(d.error||'AI outreach is unavailable')
+  }
+  const filtered=leads.filter(l=>(categoryFilter==='All'||l.category.toLowerCase().includes(categoryFilter.toLowerCase()))&&(websiteFilter==='All'||(websiteFilter==='Available' ? Boolean(l.website):!l.website)))
 
-      <main id="top">
-        <section className="hero-section">
-          <div className="eyebrow"><Sparkles size={14}/> AI-powered professional collaboration</div>
-          <h1>Your skills. Your network.<br/><span>Your next opportunity.</span></h1>
-          <p className="hero-copy">Discover exceptional talent and meaningful work in an intelligent marketplace built for people who create, build, and grow.</p>
-          <form className="search" onSubmit={search}>
-            <Search size={20}/>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search skills, projects, or talent" aria-label="Search"/>
-            <button type="submit">Explore <ArrowRight size={17}/></button>
-          </form>
-          <div className="hero-actions">
-            <button className="primary" onClick={() => scrollToId('projects')}>Explore opportunities <ArrowRight size={18}/></button>
-            <button className="secondary" onClick={() => scrollToId('talent')}>Hire talent</button>
-          </div>
-          <div className="trusted">
-            <span>TRUSTED BY TEAMS AT</span>
-            <b>Northstar</b><b>◆ vertex</b><b>QUANTUM</b><b>acme</b>
-          </div>
-        </section>
+  const nav:[View,string,any][]=[
+    ['overview','Overview',BarChart3],['discover','Discover Leads',Compass],['saved','My Saved Leads',Bookmark],
+    ['contacted','Contacted Leads',Phone],['outreach','AI Outreach Assistant',Sparkles],
+    ['profile','My Profile',UserRound],['subscription','Subscription / Usage',CreditCard]]
 
-        <section className="stats">
-          <div><strong>48K+</strong><span>Professionals</span></div>
-          <div><strong>12K+</strong><span>Projects delivered</span></div>
-          <div><strong>94%</strong><span>Successful matches</span></div>
-          <div><strong>120+</strong><span>Countries</span></div>
-        </section>
-
-        <section className="section" id="talent">
-          <div className="section-head"><div><span className="kicker">TOP TALENT</span><h2>People doing exceptional work</h2></div><button className="link-btn" onClick={() => notify('Talent directory loaded')}>View all talent <ArrowRight size={16}/></button></div>
-          <div className="talent-grid">
-            {freelancers.map((person) => (
-              <article className="talent-card" key={person.name}>
-                <div className="card-top"><div className={`avatar ${person.color}`}>{person.initials}</div><div className="availability">Available</div></div>
-                <h3>{person.name}</h3><p>{person.role}</p>
-                <div className="tags">{person.skills.map(s => <span key={s}>{s}</span>)}</div>
-                <div className="talent-foot"><span><Star size={14} fill="currentColor"/> {person.score}% match</span><b>{person.rate}</b></div>
-                <button onClick={() => notify(`Opening ${person.name}'s profile`)}>View profile</button>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="section" id="projects">
-          <div className="section-head"><div><span className="kicker">CURATED FOR YOU</span><h2>Projects worth building</h2></div><button className="link-btn" onClick={() => notify('Project filters opened')}>Browse projects <ArrowRight size={16}/></button></div>
-          <div className="project-grid">
-            {projects.map((project) => (
-              <article className="project-card" key={project.title}>
-                <div className="project-head"><span>{project.category}</span><b>{project.match}% match</b></div>
-                <h3>{project.title}</h3>
-                <div className="tags">{project.skills.map(s => <span key={s}>{s}</span>)}</div>
-                <div className="project-foot"><b>{project.budget}</b><button onClick={() => notify(`Proposal starter opened for “${project.title}”`)}>View project <ArrowRight size={15}/></button></div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="section how" id="how">
-          <span className="kicker">HOW IT WORKS</span><h2>From possibility to partnership</h2>
-          <div className="steps">
-            {[['1','Create your signal','Tell us what you do, want to learn, or need built.'],['2','Meet your matches','Our AI connects the right people and opportunities.'],['3','Collaborate & grow','Work together, build trust, and unlock what comes next.']].map(step => (
-              <div className="step" key={step[0]}><span>{step[0]}</span><h3>{step[1]}</h3><p>{step[2]}</p></div>
-            ))}
-          </div>
-        </section>
-
-        <section className="section features" id="features">
-          <div className="feature-panel">
-            <div><span className="kicker">AI THAT WORKS FOR YOU</span><h2>Less searching.<br/>More meaningful matches.</h2><p>ConnectPros understands skills, goals, and context—then brings the right people and opportunities forward.</p><button className="primary" onClick={() => notify('AI match preview started')}>Try AI matching <Zap size={17}/></button></div>
-            <div className="match-demo">
-              <div className="demo-head"><Sparkles size={18}/><span>Talent match</span><b>98% fit</b></div>
-              {['Advanced React architecture','Strong fintech experience','Available this week'].map(x => <div className="demo-row" key={x}><CheckCircle2 size={17}/>{x}</div>)}
-            </div>
-          </div>
-          <div className="feature-grid">
-            {[
-              [Sparkles,'AI Talent Discovery','Find proven talent based on real project needs.'],
-              [BriefcaseBusiness,'Project Matching','Turn your profile into a personalized opportunity feed.'],
-              [Users,'TeamUp','Form skilled teams and collaborate from one workspace.'],
-              [Zap,'FairPrice AI','Get a grounded estimate for scope and complexity.'],
-            ].map(([Icon,title,copy]) => {
-              const I = Icon as typeof Sparkles
-              return <article key={title as string}><I size={22}/><h3>{title as string}</h3><p>{copy as string}</p></article>
-            })}
-          </div>
-        </section>
-
-        <section className="section faq">
-          <div><span className="kicker">FAQ</span><h2>Everything you need to know</h2></div>
-          <div className="faq-list">
-            {[
-              ['Is ConnectPros free to join?','Yes. Creating a profile and exploring the marketplace is free. Service fees may apply to paid transactions.'],
-              ['How does AI matching work?','The demo presents a matching experience. Production matching requires configured backend and AI provider credentials.'],
-              ['Can businesses build teams?','Yes. TeamUp is designed for assembling, inviting, and managing collaborators.'],
-            ].map((item,i) => (
-              <div className="faq-item" key={item[0]}>
-                <button onClick={() => setFaq(faq === i ? null : i)}>{item[0]}<ChevronDown size={18}/></button>
-                {faq === i && <p>{item[1]}</p>}
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="cta">
-          <h2>Your next opportunity is closer than you think.</h2>
-          <p>Join the professional network built around how great work happens.</p>
-          <button className="primary" onClick={() => setAuth(true)}>Create your profile <ArrowRight size={18}/></button>
-        </section>
-      </main>
-
-      <footer>
-        <div className="brand footer-brand"><span className="brand-mark">C</span><span>CONNECT<span>PROS</span></span></div>
-        <p>Find. Connect. Collaborate. Grow.</p>
-        <div className="footer-links"><button onClick={() => scrollToId('talent')}>Talent</button><button onClick={() => scrollToId('projects')}>Projects</button><button onClick={() => scrollToId('features')}>AI</button></div>
-        <span>© 2026 ConnectPros</span>
-      </footer>
-
-      {auth && (
-        <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAuth(false) }}>
-          <div className="modal">
-            <button className="modal-close" onClick={() => setAuth(false)} aria-label="Close"><X size={19}/></button>
-            <span className="kicker">WELCOME TO CONNECTPROS</span><h2>Create your account</h2>
-            <div className="roles">{(['Freelancer','Client','Student','Business'] as Role[]).map(r => <button className={role === r ? 'active' : ''} onClick={() => setRole(r)} key={r}>{r}</button>)}</div>
-            <form onSubmit={async (e) => {
-              e.preventDefault()
-              setAuthLoading(true)
-              setAuthError('')
-              const form = new FormData(e.currentTarget)
-              try {
-                const response = await fetch('http://localhost:4000/api/auth/register', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ name: form.get('name'), email: form.get('email'), password: form.get('password'), role }),
-                })
-                const data = await response.json()
-                if (!response.ok) throw new Error(data.error || 'Registration failed')
-                localStorage.setItem('connectpros_token', data.token)
-                setAuth(false)
-                await openOwnProfile(data.user, data.token)
-                notify(`${role} account created`)
-              } catch (error) {
-                setAuthError(error instanceof Error ? error.message : 'Registration failed')
-              } finally {
-                setAuthLoading(false)
-              }
-            }}>
-              <label>Full name<input name="name" required placeholder="Your name"/></label>
-              <label>Email address<input name="email" required type="email" placeholder="you@example.com"/></label>
-              <label>Password<input name="password" required minLength={8} type="password" placeholder="At least 8 characters"/></label>
-              {authError && <p className="demo-note" style={{color:'#fb7185'}}>{authError}</p>}
-              <button className="primary" type="submit" disabled={authLoading}>{authLoading ? 'Creating account…' : `Continue as ${role}`}</button>
-            </form>
-            <p className="demo-note">Accounts are stored by the local ConnectPros API.</p>
-          </div>
-        </div>
-      )}
-      {ownProfileOpen && ownProfileUser && (
-        <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setOwnProfileOpen(false) }}>
-          <div className="modal own-profile-modal">
-            <button className="modal-close" onClick={() => setOwnProfileOpen(false)} aria-label="Close profile"><X size={19}/></button>
-            <span className="kicker">MY PROFILE</span>
-            <h2>{ownProfileUser.name}</h2>
-            {profileLoading ? <p className="demo-note">Loading profile…</p> : (
-              <>
-                <div className="profile-account">
-                  <div className="profile-avatar">{ownProfileUser.name.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase()}</div>
-                  <div><b>{ownProfileUser.role}</b><span>{ownProfileUser.email}</span></div>
-                </div>
-                {profileError && <p className="profile-error">{profileError}</p>}
-                {profileEditing ? (
-                  <form className="profile-form" onSubmit={async (e) => {
-                    e.preventDefault()
-                    setProfileLoading(true)
-                    setProfileError('')
-                    const form = new FormData(e.currentTarget)
-                    const token = localStorage.getItem('connectpros_token')
-                    try {
-                      const response = await fetch('http://localhost:4000/api/profiles/me', {
-                        method: 'PUT',
-                        headers: {
-                          'Content-Type': 'application/json',
-                          Authorization: `Bearer ${token}`,
-                        },
-                        body: JSON.stringify({
-                          title: form.get('title'),
-                          bio: form.get('bio'),
-                          skills: String(form.get('skills')).split(',').map(skill => skill.trim()).filter(Boolean),
-                          hourlyRate: Number(form.get('hourlyRate')),
-                          experience: form.get('experience'),
-                          availability: form.get('availability'),
-                        }),
-                      })
-                      const data = await response.json()
-                      if (!response.ok) throw new Error(data.error || 'Could not save profile')
-                      setOwnProfile(data.profile)
-                      setProfileEditing(false)
-                      notify('Profile saved')
-                    } catch (error) {
-                      setProfileError(error instanceof Error ? error.message : 'Could not save profile')
-                    } finally {
-                      setProfileLoading(false)
-                    }
-                  }}>
-                    <label>Professional title<input name="title" required minLength={2} defaultValue={ownProfile?.title || ''} placeholder="e.g. Product Designer"/></label>
-                    <label>Bio<textarea name="bio" required minLength={20} maxLength={3000} defaultValue={ownProfile?.bio || ''} placeholder="Describe your skills and experience"/></label>
-                    <label>Skills (comma separated)<input name="skills" required defaultValue={ownProfile?.skills.join(', ') || ''} placeholder="React, TypeScript, UI/UX"/></label>
-                    <div className="profile-form-grid">
-                      <label>Hourly rate ($)<input name="hourlyRate" required type="number" min="0" step="1" defaultValue={ownProfile?.hourlyRate ?? ''}/></label>
-                      <label>Experience<select name="experience" defaultValue={ownProfile?.experience || 'Intermediate'}><option>Entry</option><option>Intermediate</option><option>Expert</option></select></label>
-                    </div>
-                    <label>Availability<select name="availability" defaultValue={ownProfile?.availability || 'Available'}><option>Available</option><option>Limited</option><option>Unavailable</option></select></label>
-                    <button className="primary" type="submit" disabled={profileLoading}>{profileLoading ? 'Saving…' : 'Save profile'}</button>
-                    {ownProfile && <button type="button" className="secondary" onClick={() => setProfileEditing(false)}>Cancel</button>}
-                  </form>
-                ) : ownProfile ? (
-                  <div className="profile-details">
-                    <h3>{ownProfile.title}</h3>
-                    <p>{ownProfile.bio}</p>
-                    <div className="tags">{ownProfile.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
-                    <dl>
-                      <div><dt>Hourly rate</dt><dd>${ownProfile.hourlyRate}/hr</dd></div>
-                      <div><dt>Experience</dt><dd>{ownProfile.experience}</dd></div>
-                      <div><dt>Availability</dt><dd>{ownProfile.availability}</dd></div>
-                    </dl>
-                    <button className="primary" type="button" onClick={() => setProfileEditing(true)}>Edit profile</button>
-                  </div>
-                ) : null}
-              </>
-            )}
-          </div>
-        </div>
-      )}
-      {notice && <div className="toast"><CheckCircle2 size={18}/>{notice}</div>}
+  if(!token||authOpen)return <div className="auth-page">
+    <div className="ambient-orbs" aria-hidden="true"><i/><i/><i/><i/></div>
+    <Mascot onOpen={()=>setAssistant(!assistant)} />
+    {assistant&&<div className="assistant-panel auth-assistant"><div><b>Nova Assistant</b><button onClick={()=>setAssistant(false)} aria-label="Close assistant"><X size={16}/></button></div>
+      <p>{selectedRole==='Admin'?'Admin accounts require server authorization. Choose an account listed in ADMIN_EMAILS.':selectedRole==='Client'?'Choose Client to open the client workspace and project tools.':'Choose Freelancer to open lead discovery and outreach tools.'}</p>
+      <div className="assistant-actions"><button onClick={()=>setAuthMode('login')}>Go to log in</button><button onClick={()=>setAuthMode('register')} disabled={selectedRole==='Admin'}>Create account</button></div>
+    </div>}
+    <div className="auth-brand"><span className="brand-mark">C</span><b>CONNECT<span>PROS</span></b></div>
+    <div className="auth-card">
+      <span className="auth-kicker">CONNECTPROS WORKSPACE</span><h1>{authMode==='register'?'Create your workspace':'Welcome back'}</h1>
+      <p>{selectedRole==='Admin'?'Administrator sign-in and platform controls.':selectedRole==='Client'?'Post work and manage professional engagements.':'Discover real nearby businesses and approach them professionally.'}</p>
+      <div className="role-tabs" aria-label="Account type">
+        {(['Freelancer','Client','Admin'] as AppRole[]).map(role=><button type="button" key={role} className={selectedRole===role?'active':''} onClick={()=>{setSelectedRole(role);setError('');if(role==='Admin')setAuthMode('login')}}>{role}</button>)}
+      </div>
+      <div className="auth-tabs"><button className={authMode==='register'?'active':''} onClick={()=>setAuthMode('register')}>Sign up</button><button className={authMode==='login'?'active':''} onClick={()=>setAuthMode('login')}>Log in</button></div>
+      <form onSubmit={submitAuth}>
+        {authMode==='register'&&selectedRole!=='Admin'&&<label>Full name<input name="name" required/></label>}
+        <label>Email address<input name="email" type="email" required/></label>
+        <label>Password<input name="password" type="password" minLength={8} required/></label>
+        {error&&<div className="error-box">{error}</div>}
+        {selectedRole==='Admin'&&<div className="demo-note">Admin access requires the account email to be listed in the server’s ADMIN_EMAILS setting.</div>}
+        <button className="primary" disabled={loading||selectedRole==='Admin'&&authMode==='register'}>{loading?'Please wait…':authMode==='register'?'Create account':'Log in'}</button>
+      </form>
     </div>
-  )
+  </div>
+
+  if(appRole==='Client') return <div className="dashboard role-dashboard">
+    <aside className="role-sidebar"><div className="logo"><span className="brand-mark">C</span><b>CONNECT<span>PROS</span></b></div><div className="role-side-title">CLIENT WORKSPACE</div><button className="active">Overview</button><button>Projects</button><button>Messages</button></aside>
+    <main className="main"><header className="topbar"><div className="topbar-title">Client Overview</div><button className="logout-top" onClick={logout}><LogOut size={16}/>Log out</button></header><div className="content role-content">
+      <div className="page-heading"><div><h1>Welcome, {userName||'Client'}</h1><p>Plan engagements and review professional support.</p></div></div>
+      <div className="role-stat-grid"><div><span>Active projects</span><strong>0</strong></div><div><span>Open proposals</span><strong>0</strong></div><div><span>Saved freelancers</span><strong>0</strong></div></div>
+      <div className="role-panel"><h2>Get started</h2><p>Create a project brief, invite professionals, and manage collaboration from one focused workspace.</p><button className="primary">Create project brief</button></div>
+    </div></main>
+  </div>
+
+  if(appRole==='Admin') return <div className="dashboard role-dashboard">
+    <aside className="role-sidebar"><div className="logo"><span className="brand-mark">C</span><b>CONNECT<span>PROS</span></b></div><div className="role-side-title">ADMIN CONSOLE</div><button className="active">Overview</button><button>Users</button><button>Platform</button></aside>
+    <main className="main"><header className="topbar"><div className="topbar-title">Administrator Overview</div><button className="logout-top" onClick={logout}><LogOut size={16}/>Log out</button></header><div className="content role-content">
+      <div className="page-heading"><div><h1>Platform overview</h1><p>Local platform totals and account administration.</p></div></div>
+      <div className="role-stat-grid"><div><span>Users</span><strong>{adminStats?.users ?? '—'}</strong></div><div><span>Projects</span><strong>{adminStats?.projects ?? '—'}</strong></div><div><span>Applications</span><strong>{adminStats?.applications ?? '—'}</strong></div></div>
+      <div className="role-panel"><h2>Registered users</h2>{adminUsers.length?<div className="admin-user-list">{adminUsers.slice(0,12).map((u:any)=><div key={u.id}><b>{u.name}</b><span>{u.email}</span><em>{u.role}</em></div>)}</div>:<p>{adminStats?.note||'No user records loaded.'}</p>}</div>
+    </div></main>
+  </div>
+
+  return <div className="dashboard">
+    <Mascot onOpen={()=>setAssistant(!assistant)} />
+    {assistant&&<div className="assistant-panel"><div><b>Nova Assistant</b><button onClick={()=>setAssistant(false)}><X size={16}/></button></div><p>Complete your profile, then choose Discover Leads to query configured public business data.</p></div>}
+    <aside className={`sidebar ${sidebar?'open':''}`}>
+      <div className="logo"><span className="brand-mark">C</span><b>CONNECT<span>PROS</span></b><button onClick={()=>setSidebar(false)}><X size={18}/></button></div>
+      <div className="nav-label">WORKSPACE</div>
+      {nav.map(([id,label,Icon])=><button key={id} className={view===id?'active':''} onClick={()=>{setView(id);setSidebar(false)}}><Icon size={18}/>{label}</button>)}
+      <div className="sidebar-foot"><div className="avatar-mini">{userName.slice(0,1)||'F'}</div><div><b>{userName||'Freelancer'}</b><span>Freelancer plan</span></div><button className="logout-btn" onClick={logout} title="Log out" aria-label="Log out"><LogOut size={17}/></button></div>
+    </aside>
+    <main className="main">
+      <header className="topbar"><button className="menu-btn" onClick={()=>setSidebar(true)}><Menu size={20}/></button><div className="topbar-title">{nav.find(n=>n[0]===view)?.[1]}</div><button className="profile-btn" onClick={()=>setView('profile')}>{userName.slice(0,1)||'F'}<span>{userName||'Freelancer'}</span></button></header>
+      <div className="content">
+        {notice&&<div className="success-toast"><CheckCircle2 size={16}/>{notice}</div>}
+        {error&&<div className="error-banner">{error}<button onClick={()=>setError('')}><X size={15}/></button></div>}
+        {view==='overview'&&<>
+          <div className="page-heading"><div><h1>Good to see you, {userName.split(' ')[0]||'Freelancer'}</h1><p>Here is what is happening in your local lead pipeline.</p></div><button className="primary" onClick={()=>{setView('discover');discover()}}><Compass size={18}/>Discover Leads</button></div>
+          <div className="stats-grid">
+            {[['Leads Discovered',leads.length,Compass],['Saved Leads',managed.filter(m=>m.status==='saved').length,Bookmark],['Contacted',managed.filter(m=>m.status==='contacted').length,Phone],['Interested',managed.filter(m=>m.status==='interested').length,MessageCircle],['Converted',managed.filter(m=>m.status==='converted').length,CheckCircle2]].map(([label,value,Icon]:any)=><div className="stat-card" key={label}><div><span>{label}</span><strong>{value}</strong></div><Icon size={20}/></div>)}
+          </div>
+          <div className="panel"><h2>Pipeline activity</h2>{managed.length?<div className="activity-list">{managed.slice(0,5).map(m=><div key={m.id}><span className={`status-dot ${m.status}`}/><b>{m.lead.businessName}</b><em>{m.status}</em></div>)}</div>:<div className="empty-state"><Compass/><h3>Your pipeline is ready</h3><p>Discover nearby public businesses to begin.</p><button onClick={()=>setView('discover')}>Discover Leads</button></div>}</div>
+        </>}
+        {view==='discover'&&<>
+          <div className="page-heading"><div><h1>Discover Leads</h1><p>Find permitted public business records near you.</p></div></div>
+          <div className="discovery-bar">
+            <label><MapPin size={16}/>Location<input value={location} onChange={e=>setLocation(e.target.value)} placeholder="City or area"/></label>
+            <label>Radius<select value={radius} onChange={e=>setRadius(Number(e.target.value))}>{[5,10,25,50].map(n=><option key={n} value={n}>{n} km</option>)}</select></label>
+            <button className="primary" onClick={discover} disabled={loading}>{loading?'Searching…':'Discover Leads'}<ChevronRight size={17}/></button>
+          </div>
+          <div className="filters"><select value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option>All</option><option>Cafe</option><option>Restaurant</option><option>Salon</option><option>Gym</option><option>Clinic</option></select><select value={websiteFilter} onChange={e=>setWebsiteFilter(e.target.value)}><option>All</option><option>Available</option><option>Not available</option></select><span>{filtered.length} leads</span></div>
+          {demoNotice&&<div className="demo-banner"><b>DEMO DATA</b> {demoNotice}</div>}
+          {loading?<div className="loading">Searching permitted public business sources…</div>:filtered.length?<div className="lead-grid">{filtered.map(lead=><LeadCard key={lead.id} lead={lead} onSave={()=>manageLead(lead,'saved')} onStatus={status=>manageLead(lead,status)} onOutreach={()=>{setView('outreach');generateOutreach(lead)}}/> )}</div>:<div className="empty-state"><Search/><h3>No leads to show yet</h3><p>Choose Discover Leads. Real results appear only when a configured provider returns permitted records.</p></div>}
+        </>}
+        {(view==='saved'||view==='contacted')&&<><div className="page-heading"><div><h1>{view==='saved'?'My Saved Leads':'Contacted Leads'}</h1><p>Your outreach pipeline.</p></div></div><div className="lead-list">{managed.filter(m=>view==='saved'?m.status==='saved':m.status==='contacted').map(m=><LeadCard key={m.id} lead={m.lead} onSave={()=>manageLead(m.lead,'saved')} onStatus={status=>manageLead(m.lead,status)} onOutreach={()=>{setView('outreach');generateOutreach(m.lead)}}/>)}{!managed.some(m=>view==='saved'?m.status==='saved':m.status==='contacted')&&<div className="empty-state"><Bookmark/><h3>No leads here</h3></div>}</div></>}
+        {view==='outreach'&&<div className="outreach-layout"><section className="panel"><h2>AI Outreach Assistant</h2>{selectedLead?<><h3>{selectedLead.businessName}</h3><p>{selectedLead.address}</p><div className="channel-tabs">{['WhatsApp','Email','Instagram DM'].map(c=><button key={c} onClick={()=>generateOutreach(selectedLead,c)}>{c}</button>)}</div><textarea value={outreach} onChange={e=>setOutreach(e.target.value)} placeholder="Choose Generate Outreach Message from a lead"/><div className="outreach-actions"><button onClick={()=>navigator.clipboard.writeText(outreach)}><Copy size={16}/>Copy</button>{selectedLead.phone&&<a href={`https://wa.me/${selectedLead.phone.replace(/\D/g,'')}?text=${encodeURIComponent(outreach)}`} target="_blank"><Send size={16}/>Open WhatsApp</a>}<a href={`mailto:${selectedLead.email||''}?subject=${encodeURIComponent(`Professional ${selectedLead.category} services`) }&body=${encodeURIComponent(outreach)}`}><Mail size={16}/>Open email draft</a></div></>:<div className="empty-state"><Sparkles/><h3>Select a lead</h3><p>Use Generate Outreach Message on a discovered lead.</p></div>}</section></div>}
+        {view==='profile'&&<div className="profile-layout"><section className="panel"><div className="panel-head"><h2>Professional Profile</h2><span>Freelancer</span></div><form className="profile-form" onSubmit={saveProfile}>
+          <label>Professional title<input name="title" defaultValue={profile?.title||''} required/></label>
+          <label>City / preferred location<input name="city" value={location} onChange={e=>setLocation(e.target.value)} required/></label>
+          <label>Area (optional)<input name="area" defaultValue={profile?.area||''}/></label>
+          <label>Search radius<select name="radius" value={radius} onChange={e=>setRadius(Number(e.target.value))}>{[5,10,25,50].map(n=><option key={n} value={n}>{n} km</option>)}</select></label>
+          <label>Portfolio URL<input name="portfolio" type="url" defaultValue={profile?.portfolioUrl||''}/></label>
+          <label>Experience<select name="experience" defaultValue={profile?.experience||'Entry'}><option>Entry</option><option>Intermediate</option><option>Expert</option></select></label>
+          <label>Hourly rate (optional)<input name="hourlyRate" type="number" min="0" defaultValue={profile?.hourlyRate||''}/></label>
+          <label className="full">Professional biography<textarea name="bio" minLength={20} defaultValue={profile?.bio||''} required/></label>
+          <label className="full">Experience details<textarea name="experienceText" defaultValue={profile?.experienceText||''}/></label>
+          <fieldset className="full"><legend>Expertise / services</legend><div className="expertise-grid">{expertiseOptions.map(e=><button type="button" key={e} className={expertise.includes(e)?'selected':''} onClick={()=>setExpertise(expertise.includes(e)?expertise.filter(x=>x!==e):[...expertise,e])}>{e}</button>)}</div></fieldset>
+          {error&&<div className="error-box full">{error}</div>}<button className="primary full" disabled={loading||!expertise.length}>{loading?'Saving…':'Save professional profile'}</button>
+        </form></section></div>}
+        {view==='subscription'&&<div className="subscription-grid">{[['Free','0','25 lead discoveries / month'],['Professional','499','Unlimited lead discovery'],['Business','1499','Team and usage controls']].map(p=><div className="plan" key={p[0]}><h3>{p[0]}</h3><strong>{p[1]}<span>/month</span></strong><p>{p[2]}</p><button>Current / configure</button></div>)}</div>}
+      </div>
+    </main>
+  </div>
+
+  function LeadCard({lead,onSave,onStatus,onOutreach}:{lead:Lead,onSave:()=>void,onStatus:(status:string)=>void,onOutreach:()=>void}){
+    return <article className="lead-card">{lead.demo&&<div className="demo-card-label">DEMO BUSINESS</div>}<div className="lead-card-top"><span className="category">{lead.category}</span><b>{lead.relevanceScore}% match</b></div><h3>{lead.businessName}</h3><p className="reason">{lead.reason}</p><div className="lead-info">{lead.address&&<span><MapPin size={15}/>{lead.address}</span>} {lead.phone&&<span><Phone size={15}/>{lead.phone}</span>} {lead.website?<a href={lead.website} target="_blank"><Globe2 size={15}/>Website</a>:<span><Globe2 size={15}/>Website not listed</span>}<a href={lead.mapsUrl} target="_blank"><ExternalLink size={15}/>Maps search</a></div><div className="lead-actions"><button onClick={onSave}><Bookmark size={15}/>Save</button><select aria-label="Lead status" defaultValue="saved" onChange={e=>onStatus(e.target.value)}><option value="saved">Saved</option><option value="contacted">Contacted</option><option value="interested">Interested</option><option value="converted">Converted</option><option value="removed">Remove</option></select><button className="ai" onClick={onOutreach}><Sparkles size={15}/>Generate Outreach Message</button></div></article>
+  }
 }
 
 export default App

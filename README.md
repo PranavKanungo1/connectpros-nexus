@@ -1,23 +1,8 @@
-# ConnectPros
+# ConnectPros — Local Lead Generation Platform
 
-ConnectPros is an AI-powered professional collaboration and freelance marketplace demo for a hackathon presentation.
+ConnectPros is a freelancer lead-discovery dashboard. It preserves the ConnectPros mascot/logo and uses permitted public business sources for discovery.
 
-## Repository layout
-
-- `client/` — React/Vite responsive frontend
-- `server/` — Express/TypeScript API
-- `prisma/schema.prisma` — reference PostgreSQL schema
-- `server/.env.example` — backend environment variables
-
-## Run locally
-
-Frontend:
-
-```powershell
-cd client
-npm install
-npm run dev
-```
+## Run
 
 Backend:
 
@@ -28,36 +13,44 @@ copy .env.example .env
 npm run dev
 ```
 
-The API listens on `http://localhost:4000`; the frontend uses `http://localhost:4000/api` for registration.
+Frontend:
 
-The development API intentionally uses local JSON files under `server/data` because this repository is delivered without managed PostgreSQL or secret credentials. The included Prisma schema describes the target PostgreSQL architecture.
+```powershell
+cd client
+npm install
+npm run dev
+```
 
-## External integrations
+Open the Vite URL (normally `http://localhost:5173`).
 
-- `GEMINI_API_KEY` / `GEMINI_MODEL`: enables Gemini text generation. Without a key, `/api/ai/generate` returns an explicit 503.
-- `ADMIN_EMAILS`: comma-separated emails with access to `/api/admin/*`.
-- Razorpay variables: payments remain disabled and return explicit configuration messages.
+## Required for real lead discovery
 
-## Validation performed
+Set in `server/.env`:
 
-- Frontend and backend production builds
-- Health endpoint
-- Registration, login, protected `/me`, logout
-- Profile upsert and freelancer filters
-- Project search/create/update/delete and application submission/status
-- Team create/join/role assignment and messaging
-- Rule-based AI matching and unconfigured-provider behavior
-- Transparent SkillProof, admin authorization, and unconfigured payment behavior
+- `GOOGLE_PLACES_API_KEY`
+- `GOOGLE_GEOCODING_API_KEY` (optional if the Places key should also be used for geocoding)
+- `GEMINI_API_KEY` for Gemini outreach generation
 
-## API overview
+Without Google credentials, discovery returns an explicit configuration error and no fake leads are generated. Without Gemini credentials, outreach generation returns an explicit provider-not-configured error.
 
-- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
-- `GET/POST/PATCH/DELETE /api/projects`
-- `POST /api/projects/:id/applications`, `GET/PATCH /api/applications/*`
-- `GET/PUT /api/profiles/me`, `GET /api/freelancers`
-- `POST/GET /api/teams`, team join/role routes
-- `GET/POST /api/conversations/:userId/messages`
-- `POST /api/ai/generate`, `GET /api/ai/project-matches`, `GET /api/ai/talent-matches/:projectId`
-- `POST/GET /api/skillproof/assessments`
-- `GET /api/admin/stats`, `GET /api/admin/users`
-- `POST /api/payments/create-order`
+Google APIs must be enabled and restricted appropriately for the project. Review Google Maps Platform terms and pricing. Only data permitted by the provider should be displayed.
+
+## Lead API
+
+- `POST /api/leads/discover`
+- `GET /api/leads/manage`
+- `POST /api/leads/manage`
+- `DELETE /api/leads/manage/:placeId`
+
+## Demo businesses
+
+When Google Places credentials are not configured, `DEMO_MODE=true` (the default) enables clearly labeled fictional/demo businesses for hackathon presentation. Set `DEMO_MODE=false` to require Google credentials and disable demo fallback. Demo cards show a `DEMO BUSINESS` label and a demo-data banner; they are not verified leads and must not be treated as real prospects.
+
+Leads are matched using only observable provider fields. “No public website” is presented as evidence for website-related services. The app does not claim a need where provider evidence is unavailable.
+
+## Validation
+
+- Frontend production build: passed
+- Backend TypeScript build: passed
+- Lead discovery with no Google key: explicit `503` configuration response
+- Lead management and all previous auth/profile APIs are covered in local API testing

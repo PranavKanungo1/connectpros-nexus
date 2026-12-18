@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import authRoutes from './routes/auth.js'
@@ -8,6 +9,7 @@ import aiRoutes from './routes/ai.js'
 import trustRoutes from './routes/trust.js'
 import adminRoutes from './routes/admin.js'
 import paymentsRoutes from './routes/payments.js'
+import leadRoutes from './routes/leads.js'
 
 const app = express()
 const port = Number(process.env.PORT || 4000)
@@ -27,6 +29,7 @@ app.use('/api', aiRoutes)
 app.use('/api', trustRoutes)
 app.use('/api', adminRoutes)
 app.use('/api', paymentsRoutes)
+app.use('/api', leadRoutes)
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }))
 
 app.listen(port, () => console.log(`ConnectPros API listening on http://localhost:${port}`))

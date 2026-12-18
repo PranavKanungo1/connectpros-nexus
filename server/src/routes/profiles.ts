@@ -11,6 +11,12 @@ const profileSchema = z.object({
   hourlyRate:z.number().nonnegative(),
   experience:z.enum(['Entry','Intermediate','Expert']),
   availability:z.enum(['Available','Limited','Unavailable']),
+  expertise:z.array(z.string()).optional(),
+  city:z.string().trim().max(120).optional(),
+  area:z.string().trim().max(120).optional(),
+  radius:z.number().min(5).max(50).optional(),
+  portfolioUrl:z.string().url().or(z.literal('')).optional(),
+  experienceText:z.string().trim().max(3000).optional(),
 })
 
 router.get('/profiles/me', authRequired, (req:AuthRequest,res) => res.json({ profile:profiles.find(req.user!.id) || null }))
