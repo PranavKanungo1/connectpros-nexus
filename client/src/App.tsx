@@ -95,7 +95,12 @@ function App(){
   useEffect(()=>{
     const navigateFromLocation=()=>{
       if(window.location.hash==='#!landing'){
-        setAuthOpen(true)
+        if(token){
+          window.history.replaceState({view:'app'},'', '#!app')
+          setAuthOpen(false)
+        }else{
+          setAuthOpen(true)
+        }
         return
       }
       if(window.location.hash==='#!app'){
