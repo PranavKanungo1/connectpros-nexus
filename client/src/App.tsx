@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   BarChart3, Bookmark, ChevronRight, Compass, Copy, Mail,
   MapPin, Menu, MessageCircle, Phone, Search, Sparkles, UserRound, X,
@@ -40,7 +40,7 @@ function Mascot({onOpen}:{onOpen:()=>void}) {
 
 function App(){
   const [token,setToken]=useState(localStorage.getItem('connectpros_token')||'')
-  const [authOpen,setAuthOpen]=useState(!Boolean(localStorage.getItem('connectpros_token')))
+  const [authOpen,setAuthOpen]=useState(!localStorage.getItem('connectpros_token'))
   const [authMode,setAuthMode]=useState<'login'|'register'>('register')
   const [selectedRole,setSelectedRole]=useState<AppRole>('Freelancer')
   const [appRole,setAppRole]=useState<AppRole>((sessionStorage.getItem('connectpros_role') as AppRole)||'Freelancer')
@@ -66,12 +66,16 @@ function App(){
   const [websiteFilter,setWebsiteFilter]=useState('All')
 
   const notify=(message:string)=>{setNotice(message);window.setTimeout(()=>setNotice(''),3000)}
-  const authHeaders:Record<string,string>=token?{Authorization:`Bearer ${token}`}:{}
-  const loadManaged=async()=>{
+  const authHeaders=useMemo<Record<string,string>>(()=>{
+    const headers:Record<string,string>={}
+    if(token) headers.Authorization=`Bearer ${token}`
+    return headers
+  },[token])
+  const loadManaged=useCallback(async()=>{
     if(!token)return
     const r=await fetch(`${API}/api/leads/manage`,{headers:authHeaders})
     if(r.ok){const d=await r.json();setManaged(d.leads)}
-  }
+  },[token,authHeaders])
   useEffect(()=>{
     if(token){
       fetch(`${API}/api/auth/me`,{headers:authHeaders}).then(r=>r.ok?r.json():null).then(d=>d&&setUserName(d.user.name))
@@ -80,13 +84,13 @@ function App(){
       })
       loadManaged()
     }
-  },[token])
+  },[token,authHeaders,loadManaged])
 
   useEffect(()=>{
     if(!token||appRole!=='Admin')return
     fetch(`${API}/api/admin/stats`,{headers:authHeaders}).then(r=>r.ok?r.json():null).then(d=>d&&setAdminStats(d))
     fetch(`${API}/api/admin/users`,{headers:authHeaders}).then(r=>r.ok?r.json():null).then(d=>d&&setAdminUsers(d.users||[]))
-  },[token,appRole])
+  },[token,appRole,authHeaders])
 
   useEffect(()=>{
     const navigateFromLocation=()=>{
@@ -149,7 +153,13 @@ function App(){
       :{email:form.get('email'),password:form.get('password')}
     try{
       const r=await fetch(`${API}/api/auth/${authMode==='register'?'register':'login'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-      const d=await r.json();if(!r.ok)throw new Error(d.error||'Authentication failed')
+      let d:any
+      try{
+        d=await r.json()
+      }catch{
+        throw new Error('The server returned an invalid response. Make sure the backend is running.')
+      }
+      if(!r.ok)throw new Error(d.error||'Authentication failed')
       let role:AppRole=selectedRole
       if(selectedRole==='Admin'){
         const statsResponse=await fetch(`${API}/api/admin/stats`,{headers:{Authorization:`Bearer ${d.token}`}})
@@ -161,7 +171,10 @@ function App(){
         throw new Error(`This account is registered as ${d.user.role}. Choose the matching login.`)
       }
       localStorage.setItem('connectpros_token',d.token);sessionStorage.setItem('connectpros_role',role);setToken(d.token);setAppRole(role);setUserName(d.user.name);showApp()
-    }catch(e){setError(e instanceof Error?e.message:'Authentication failed')}finally{setLoading(false)}
+    }catch(e){
+      if(e instanceof TypeError) setError('Cannot reach the server. Make sure the backend is running and the API URL is reachable.')
+      else setError(e instanceof Error?e.message:'Authentication failed')
+    }finally{setLoading(false)}
   }
   const saveProfile=async(e:React.FormEvent<HTMLFormElement>)=>{
     e.preventDefault();setLoading(true);setError('')
@@ -218,6 +231,7 @@ function App(){
 
   const chatbotNode=(
     <Chatbot
+      key={`${token ? appRole.toLowerCase() : 'guest'}-${token ? 'authenticated' : 'guest'}`}
       apiBase={API}
       open={assistant}
       onToggle={setAssistant}

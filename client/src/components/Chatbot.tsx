@@ -141,22 +141,6 @@ export function Chatbot({
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem(storageKey)
-      if (saved) {
-        const parsed = JSON.parse(saved) as ChatMessage[]
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setMessages(parsed)
-          return
-        }
-      }
-    } catch {
-      // ignore storage errors
-    }
-    setMessages([makeWelcomeMessage(token, userName, appRole)])
-  }, [storageKey, token, userName, appRole])
-
-  useEffect(() => {
-    try {
       sessionStorage.setItem(storageKey, JSON.stringify(messages.slice(-30)))
     } catch {
       // ignore storage errors

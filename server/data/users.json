@@ -166,5 +166,13 @@
     "passwordHash": "$2b$12$XQkp9PYoqCGZZDm2cEEcpOAjlsJcoC1xVpIwACdyB8ngLUbY.OqVe",
     "role": "Freelancer",
     "createdAt": "2026-12-18T08:43:46.696Z"
+  },
+  {
+    "id": "36c75700-86ab-4a0e-b723-8128ac55515c",
+    "name": "Harry",
+    "email": "harry@example.com",
+    "passwordHash": "$2b$12$G.OD5Ztcl5MG5x0GabR7RO/FVgBFu/wC2OTJZGhGlvKn3oDRHoecS",
+    "role": "Freelancer",
+    "createdAt": "2026-12-18T12:16:16.986Z"
   }
 ]

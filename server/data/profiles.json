@@ -50,5 +50,29 @@
     "experienceText": "Web Development",
     "userId": "04c83c06-d5f2-4728-a5ab-d005827b60ca",
     "updatedAt": "2026-12-18T08:15:09.395Z"
+  },
+  {
+    "title": "Developer",
+    "bio": "HI iam harry a developer here to help you by building the things you wanted.",
+    "skills": [
+      "Website Development",
+      "App Development",
+      "Graphic Design"
+    ],
+    "hourlyRate": 15,
+    "experience": "Entry",
+    "availability": "Available",
+    "expertise": [
+      "Website Development",
+      "App Development",
+      "Graphic Design"
+    ],
+    "city": "Ahemdabad",
+    "area": "",
+    "radius": 10,
+    "portfolioUrl": "",
+    "experienceText": "",
+    "userId": "36c75700-86ab-4a0e-b723-8128ac55515c",
+    "updatedAt": "2026-12-18T12:18:52.591Z"
   }
 ]
